@@ -1,0 +1,21 @@
+@startuml SD_AnnullaSegnalazione
+' Sequence Diagram - annullaSegnalazione()
+' Dettaglio del frammento opt di SD_Invio_Segnalazione
+' Notazione BCE (Boundary - Control - Entity)
+
+title SD - annullaSegnalazione()
+
+autonumber
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor Utente
+boundary FormSegnalazione
+
+activate FormSegnalazione
+Utente -> FormSegnalazione : clickAnnulla()
+FormSegnalazione --> Utente : richiesta conferma
+Utente -> FormSegnalazione : confermaAnnullamento()
+FormSegnalazione --> Utente : torna alla scheda del luogo
+deactivate FormSegnalazione
+@enduml

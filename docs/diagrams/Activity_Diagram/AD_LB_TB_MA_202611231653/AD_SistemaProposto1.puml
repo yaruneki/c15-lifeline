@@ -1,0 +1,89 @@
+@startuml
+title Activity Diagram - Sistema Proposto LifeLine
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor White
+  BorderColor Black
+  DiamondBackgroundColor White
+  DiamondBorderColor Black
+} 
+
+|Utente|
+|Cittadino|
+|Sistema LifeLine|
+|Azienda|
+|Amministrazione|
+
+|Utente|
+start
+:Individua la propria esigenza;
+:Accede alla piattaforma;
+
+|Sistema LifeLine|
+:Gestisce l'accesso;
+
+switch (Tipologia di utente?)
+
+case (Cittadino)
+  |Cittadino|
+  :Indica le esigenze di spostamento;
+  :Ricerca un luogo;
+
+  |Sistema LifeLine|
+  :Individua le soluzioni più comode\nrispetto alle esigenze indicate;
+  :Mostra informazioni sui luoghi\ne modalità di raggiungimento;
+
+  |Cittadino|
+  :Consulta e confronta le soluzioni;
+
+  if (Vuole condividere un contributo?) then (Sì)
+    :Invia valutazioni, comunicazioni\no segnalazioni;
+
+    |Sistema LifeLine|
+    :Rende disponibile il contributo;
+
+    |Cittadino|
+  else (No)
+  endif
+
+  :Conclude la consultazione;
+  stop
+
+case (Amministrazione)
+  |Amministrazione|
+  :Accede alle informazioni sul territorio;
+
+  |Sistema LifeLine|
+  :Presenta segnalazioni\ne criticità territoriali;
+
+  |Amministrazione|
+  :Gestisce le segnalazioni\ne gli avvisi sul territorio;
+
+  |Sistema LifeLine|
+  :Rende disponibili avvisi e aggiornamenti ai cittadini;
+
+  |Amministrazione|
+  :Conclude le attività;
+  stop
+
+case (Azienda)
+  |Azienda|
+  :Gestisce la propria presenza\nsulla piattaforma;
+  :Aggiorna le informazioni sul luogo\ne sulla sua raggiungibilità;
+
+  |Sistema LifeLine|
+  :Rende disponibili le informazioni sul luogo;
+  :Presenta riscontri dei cittadini\ne statistiche di interesse;
+
+  |Azienda|
+  :Consulta i riscontri e gestisce\nle interazioni con i cittadini;
+  :Conclude le attività;
+  stop
+
+endswitch
+
+@enduml

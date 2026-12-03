@@ -1,0 +1,54 @@
+@startuml SD_Invio_Segnalazione
+' Sequence Diagram - UC Invio Segnalazione (LifeLine)
+' Notazione BCE (Boundary - Control - Entity)
+' Entry condition: l'Utente ha effettuato il login
+' Il passo 1 accorpa la compilazione: dettaglio in SD_CompilaSegnalazione
+
+title SD - Invio Segnalazione all'Azienda
+
+autonumber
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor Utente
+boundary FormSegnalazione
+control GestioneSegnalazioneControl
+entity Segnalazione
+
+Utente -> GestioneSegnalazioneControl : compilaSegnalazione()
+note right : vedi SD_CompilaSegnalazione
+activate FormSegnalazione
+activate GestioneSegnalazioneControl
+GestioneSegnalazioneControl -> GestioneSegnalazioneControl : validaDati(dati)
+
+alt dati validi
+    GestioneSegnalazioneControl -> Segnalazione ** : <<create>>(utente, azienda, dati)
+    GestioneSegnalazioneControl -> Segnalazione : salva()
+    activate Segnalazione
+
+    alt salvataggio riuscito
+        Segnalazione --> GestioneSegnalazioneControl : ok
+        deactivate Segnalazione
+        GestioneSegnalazioneControl --> FormSegnalazione : esito positivo
+        FormSegnalazione --> Utente : messaggio "Segnalazione inviata"
+    else errore di connessione / salvataggio
+        activate Segnalazione
+        Segnalazione --> GestioneSegnalazioneControl : errore
+        deactivate Segnalazione
+        GestioneSegnalazioneControl --> FormSegnalazione : esito negativo
+        FormSegnalazione --> Utente : messaggio di errore, invito a riprovare
+    end
+
+else campi obbligatori mancanti
+    GestioneSegnalazioneControl --> FormSegnalazione : campi mancanti
+    FormSegnalazione --> Utente : evidenzia campi da completare
+end
+deactivate GestioneSegnalazioneControl
+
+opt l'Utente annulla l'operazione
+    Utente -> FormSegnalazione : annullaSegnalazione()
+    note right : vedi SD_AnnullaSegnalazione
+end
+
+deactivate FormSegnalazione
+@enduml
