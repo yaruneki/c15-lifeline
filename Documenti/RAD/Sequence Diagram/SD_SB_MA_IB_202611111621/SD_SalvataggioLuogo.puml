@@ -1,0 +1,77 @@
+@startuml
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam monochrome true
+skinparam defaultFontColor #000000
+skinparam sequenceGroupFontColor #000000
+skinparam sequenceGroupHeaderFontColor #000000
+
+actor "u: Utente" as U
+boundary ":SchedaLuogoUI" as UI
+control ":PreferitiControl" as Ctrl
+entity "lp: ListaPreferiti" as Pref
+boundary ":LoginUI" as LoginUI
+
+autonumber
+
+U -> UI : salvaPreferito(idLuogo)
+activate UI
+
+create Ctrl
+UI --> Ctrl : <<create>>
+
+UI -> Ctrl : gestisciPreferito(u, idLuogo)
+activate Ctrl
+
+Ctrl -> Ctrl : sessioneValida = verificaSessione(u)
+
+alt sessioneValida == true
+    Ctrl -> Pref : verificaPresenza(u, idLuogo)
+    activate Pref
+    Pref --> Ctrl : presente
+    deactivate Pref
+
+    alt presente == false
+        Ctrl -> Pref : aggiungi(u, idLuogo)
+        activate Pref
+        Pref --> Ctrl : esito
+        deactivate Pref
+        
+        alt esito == successo
+            Ctrl -> UI : mostraConfermaInserimento()
+            UI --> U : conferma visiva inserimento
+        else errore database
+            Ctrl -> UI : mostraErroreServizio()
+            UI --> U : messaggio di errore e pulsante Riprova
+            
+            opt utente preme Riprova
+                U -> UI : riprova(idLuogo)
+                UI -> Ctrl : gestisciPreferito(u, idLuogo)
+            end
+        end
+
+    else presente == true
+        Ctrl -> Pref : rimuovi(u, idLuogo)
+        activate Pref
+        Pref --> Ctrl : successo
+        deactivate Pref
+        Ctrl -> UI : mostraConfermaRimozione()
+        UI --> U : notifica di avvenuta rimozione
+    end
+
+else sessioneValida == false
+    create LoginUI
+    Ctrl --> LoginUI : <<create>>
+    Ctrl -> LoginUI : richiediLogin(u, idLuogo)
+    activate LoginUI
+    LoginUI --> U : mostra modulo di login
+    
+    U -> LoginUI : accedi(credenziali)
+    LoginUI -> Ctrl : riprendiOperazione(u, idLuogo)
+    deactivate LoginUI
+end
+
+deactivate Ctrl
+deactivate UI
+@enduml

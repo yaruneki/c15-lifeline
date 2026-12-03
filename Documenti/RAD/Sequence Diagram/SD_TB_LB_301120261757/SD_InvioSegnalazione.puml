@@ -1,0 +1,135 @@
+@startuml SD_InvioSegnalazione
+
+autonumber
+hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor Cittadino
+boundary InviaSegnalazioneButton as Avvio
+control GestioneSegnalazioneControl as Control
+boundary SegnalazioneForm as Form
+entity Fermata
+entity LineaTL
+entity Segnalazione
+
+' Passi 1-2 UC_COM_1: apertura del form con posizione precompilata
+Cittadino -> Avvio : click()
+activate Avvio
+
+create Control
+Avvio -> Control : <<create>>
+activate Control
+
+Control -> Control : acquisisciPosizione()
+activate Control
+deactivate Control
+
+create Form
+Control -> Form : <<create>>(posizione)
+activate Form
+Form -> Cittadino : mostraForm()
+deactivate Form
+
+deactivate Control
+deactivate Avvio
+
+' Passo 3 (flusso principale) / 3.a1-3.a3 (flusso alternativo I)
+alt [Categoria = Percorso pedonale]
+    Cittadino -> Form : selezionaCategoria("Percorso pedonale")
+    activate Form
+    deactivate Form
+
+    Cittadino -> Form : confermaPosizioneEInserisceDescrizione()
+    activate Form
+    deactivate Form
+
+else [Categoria = Mezzo pubblico]
+    Cittadino -> Form : selezionaCategoria("Mezzo pubblico")
+    activate Form
+
+    Form -> Control : richiediFermataELinee(posizione)
+    activate Control
+
+    Control -> Fermata : getFermataPiuVicina(posizione)
+    activate Fermata
+    Fermata --> Control : fermata
+    deactivate Fermata
+
+    Control -> LineaTL : getLineePerFermata(fermata)
+    activate LineaTL
+    LineaTL --> Control : linee
+    deactivate LineaTL
+
+    Control --> Form : fermata, linee
+    deactivate Control
+
+    Form -> Cittadino : mostraFermataELinee()
+    deactivate Form
+
+    Cittadino -> Form : selezionaLineaEInserisceDescrizione()
+    activate Form
+    deactivate Form
+end
+
+' Passo 4 e flusso alternativo II (4.a1-4.a2): si riparte dal passo 4
+loop [finché i campi obbligatori non sono completi]
+    Cittadino -> Form : invia()
+    activate Form
+
+    Form -> Control : inviaSegnalazione(dati)
+    activate Control
+
+    Control -> Control : verificaCampiObbligatori(dati)
+    activate Control
+    deactivate Control
+
+    alt [Campi obbligatori mancanti]
+        Control --> Form : campiMancanti
+        deactivate Control
+
+        Form -> Cittadino : evidenziaCampiMancanti()
+        deactivate Form
+
+        Cittadino -> Form : completaCampiMancanti()
+        activate Form
+        deactivate Form
+
+    else [Campi obbligatori completi]
+        create Segnalazione
+        Control -> Segnalazione : <<create>>(Cittadino, dati, riferimento)
+
+        Control -> Segnalazione : salva()
+        activate Segnalazione
+
+        alt [salvataggio riuscito]
+            Segnalazione --> Control : confermaSalvataggio
+            deactivate Segnalazione
+
+            Control --> Form : segnalazioneSalvata
+            deactivate Control
+
+            ' Passo 5
+            Form -> Cittadino : mostra "Segnalazione inviata con successo"
+            deactivate Form
+
+        else [errore di salvataggio]
+            ' Flusso di errore 4.b1-4.b2: il caso d'uso termina (Exit on failure)
+            Segnalazione --> Control : erroreSalvataggio
+            deactivate Segnalazione
+
+            Control --> Form : invioNonRiuscito
+            deactivate Control
+
+            break [Exit condition On failure]
+                Form -> Cittadino : mostra "Impossibile inviare la segnalazione, riprovare più tardi"
+                deactivate Form
+            end
+        end
+    end
+end
+
+destroy Control
+
+@enduml

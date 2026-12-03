@@ -1,0 +1,99 @@
+@startuml
+
+autonumber
+hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor Cittadino
+boundary InviaSegnalazioneButton as Avvio
+control GestioneSegnalazioneControl as Control
+boundary SegnalazioneForm as Form
+entity Segnalazione
+
+Cittadino -> Avvio : click()
+activate Avvio
+
+create Control
+Avvio -> Control : <<create>>
+activate Control
+
+Control -> Control : acquisisciPosizione()
+activate Control
+deactivate Control
+
+create Form
+Control -> Form : <<create>>(posizione)
+activate Form
+Form -> Cittadino : mostraForm()
+deactivate Form
+
+deactivate Control
+deactivate Avvio
+
+alt [Categoria = Percorso pedonale]
+    Cittadino -> Form : selezionaCategoria("Percorso pedonale")
+    activate Form
+    deactivate Form
+
+    Cittadino -> Form : confermaPosizioneEInserisceDescrizione()
+    activate Form
+    deactivate Form
+
+else [Categoria = Mezzo pubblico]
+    Cittadino -> Form : selezionaCategoria("Mezzo pubblico")
+    activate Form
+
+    Form -> Control : richiediFermataELinee(posizione)
+    activate Control
+    Control --> Form : fermata più vicina e linee
+    deactivate Control
+
+    Form -> Cittadino : mostraFermataELinee()
+    deactivate Form
+
+    Cittadino -> Form : selezionaLineaEInserisceDescrizione()
+    activate Form
+    deactivate Form
+end
+
+Cittadino -> Form : invia()
+activate Form
+
+Form -> Control : inviaSegnalazione(dati)
+activate Control
+
+Control -> Control : verificaCampiObbligatori(dati)
+activate Control
+deactivate Control
+
+alt [Campi obbligatori completi]
+    create Segnalazione
+    Control -> Segnalazione : <<create>>(Cittadino, dati, riferimento)
+    activate Segnalazione
+    deactivate Segnalazione
+
+    Control -> Segnalazione : salva()
+    activate Segnalazione
+    Segnalazione --> Control : confermaSalvataggio
+    deactivate Segnalazione
+
+    Control --> Form : return(success)
+
+else [Campi obbligatori mancanti]
+    Control --> Form : return(error)
+end
+
+deactivate Control
+
+alt [Esito = success]
+    Form -> Cittadino : mostra "Segnalazione inviata con successo"
+else [Esito = error]
+    Form -> Cittadino : evidenziaCampiMancanti()
+end
+
+deactivate Form
+destroy Control
+
+@enduml

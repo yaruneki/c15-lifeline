@@ -1,0 +1,76 @@
+@startuml
+autonumber
+
+actor ":Cittadino" as Cittadino
+boundary ":SchedaLuogoView" as SchedaLuogoView
+boundary ":SalvaPreferitiButton" as SalvaBtn
+control ":PreferitiControl" as PrefCtrl
+entity ":Luogo" as Luogo
+entity ":ListaPreferiti" as ListaPref
+control ":LogoutControl" as LogoutCtrl
+
+Cittadino -> SchedaLuogoView : visualizzaSchedaLuogo(idLuogo)
+activate SchedaLuogoView
+
+Cittadino -> SalvaBtn : premiSalvaPreferito(idLuogo)
+activate SalvaBtn
+
+create PrefCtrl
+SalvaBtn --> PrefCtrl : <<create>>
+
+SalvaBtn -> PrefCtrl : salvaLuogoPreferito(cittadino, idLuogo)
+activate PrefCtrl
+deactivate SalvaBtn
+
+PrefCtrl -> PrefCtrl : verificaSessione(cittadino)
+
+alt sessioneValida == true
+
+    PrefCtrl -> Luogo : getLuogoById(idLuogo)
+    activate Luogo
+    Luogo --> PrefCtrl : luogo
+    deactivate Luogo
+
+    PrefCtrl -> ListaPref : verificaPresenza(cittadino, luogo)
+    activate ListaPref
+    ListaPref --> PrefCtrl : presente
+    deactivate ListaPref
+
+    alt presente == false
+
+        PrefCtrl -> ListaPref : aggiungi(cittadino, luogo)
+        activate ListaPref
+        ListaPref --> PrefCtrl : esito
+        deactivate ListaPref
+
+        alt esito == successo
+            PrefCtrl -> SchedaLuogoView : mostraConfermaInserimento()
+            SchedaLuogoView --> Cittadino : conferma visiva inserimento
+        else esito == erroreDatabase
+            PrefCtrl -> SchedaLuogoView : mostraErroreServizio()
+            SchedaLuogoView --> Cittadino : messaggio di errore durante il salvataggio
+        end
+
+    else presente == true
+        PrefCtrl -> SchedaLuogoView : notificaLuogoGiaPresente()
+        SchedaLuogoView --> Cittadino : luogo già presente nei preferiti
+    end
+
+else sessioneValida == false
+
+    create LogoutCtrl
+    PrefCtrl --> LogoutCtrl : <<create>>
+
+    PrefCtrl -> LogoutCtrl : disconnetti(cittadino)
+    activate LogoutCtrl
+    LogoutCtrl --> PrefCtrl : disconnessioneCompletata
+    deactivate LogoutCtrl
+
+    PrefCtrl -> SchedaLuogoView : notificaSessioneScaduta()
+    SchedaLuogoView --> Cittadino : sessione non valida, disconnessione effettuata
+
+end
+
+deactivate PrefCtrl
+deactivate SchedaLuogoView
+@enduml

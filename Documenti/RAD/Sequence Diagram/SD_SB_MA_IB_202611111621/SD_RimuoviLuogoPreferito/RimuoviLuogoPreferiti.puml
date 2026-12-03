@@ -1,0 +1,60 @@
+@startuml
+autonumber
+
+actor ":Cittadino" as Cittadino
+boundary ":RimuoviPreferitiButton" as RimuoviBtn
+control ":PreferitiControl" as PreferitiCtrl
+entity ":Luogo" as Luogo
+entity ":ListaPreferiti" as ListaPreferiti
+control ":LogoutControl" as LogoutCtrl
+
+Cittadino -> RimuoviBtn : premiRimuoviPreferito(idLuogo)
+activate RimuoviBtn
+
+RimuoviBtn -> PreferitiCtrl : <<create>>
+activate PreferitiCtrl
+
+RimuoviBtn -> PreferitiCtrl : rimuoviLuogoPreferito(cittadino, idLuogo)
+deactivate RimuoviBtn
+
+PreferitiCtrl -> PreferitiCtrl : verificaSessione(cittadino)
+
+alt sessioneValida == true
+    PreferitiCtrl -> Luogo : getLuogoById(idLuogo)
+    activate Luogo
+    Luogo --> PreferitiCtrl : luogo
+    deactivate Luogo
+
+    PreferitiCtrl -> ListaPreferiti : verificaPresenza(cittadino, luogo)
+    activate ListaPreferiti
+    ListaPreferiti --> PreferitiCtrl : presente
+    deactivate ListaPreferiti
+
+    alt presente == true
+        PreferitiCtrl -> ListaPreferiti : rimuovi(cittadino, luogo)
+        activate ListaPreferiti
+        ListaPreferiti --> PreferitiCtrl : esito
+        deactivate ListaPreferiti
+
+        alt esito == successo
+            PreferitiCtrl --> Cittadino : notifica di avvenuta rimozione
+        else esito == erroreDatabase
+            PreferitiCtrl --> Cittadino : messaggio di errore durante la rimozione
+        end
+    else presente == false
+        PreferitiCtrl --> Cittadino : luogo non presente nei preferiti
+    end
+
+else sessioneValida == false
+    PreferitiCtrl -> LogoutCtrl : <<create>>
+    activate LogoutCtrl
+
+    PreferitiCtrl -> LogoutCtrl : disconnetti(cittadino)
+    LogoutCtrl --> PreferitiCtrl : disconnessioneCompletata
+    deactivate LogoutCtrl
+
+    PreferitiCtrl --> Cittadino : sessione non valida, disconnessione effettuata
+    deactivate PreferitiCtrl
+end
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml
+title Sequence Diagram - UC_COM_7 Upload Foto
+
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam sequence {
+    ArrowColor Black
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor White
+    ParticipantBorderColor Black
+    ParticipantBackgroundColor White
+    ParticipantFontColor Black
+    ActorBorderColor Black
+    ActorFontColor Black
+    BoxBorderColor Black
+    BoxBackgroundColor White
+    GroupBorderColor Black
+    GroupBackgroundColor White
+}
+
+autonumber
+
+actor "Cittadino" as Cittadino
+ 
+boundary "UploadFotoButton" as UploadButton
+boundary "GalleriaDispositivoForm" as Galleria
+boundary "ConfermaFotoCompressaButton" as ConfermaFoto
+boundary "AnteprimaFotoForm" as Anteprima
+boundary "NotificaErroreResponse" as Errore
+boundary "NotificaSuccessoResponse" as Successo
+
+control "UploadFotoControl" as UploadControl
+
+entity "Foto" as Foto
+entity "Segnalazione" as Segnalazione
+
+Cittadino -> UploadButton : click()
+UploadButton -> UploadControl : avviaUpload()
+
+UploadControl -> Galleria : richiediAccesso()
+Galleria --> Cittadino : mostraGalleriaFotocamera()
+
+Cittadino -> Galleria : selezionaFoto()
+Galleria -> UploadControl : submit(foto)
+
+alt Dimensione consentita
+    UploadControl -> UploadControl : elaboraFoto()
+else Dimensione consentita superata
+    UploadControl -> UploadControl : comprimiFoto()
+    UploadControl --> Errore : segnalaDimensioneSuperata()
+    Errore --> Cittadino : mostraAvvisoCompressione()
+
+    Cittadino -> ConfermaFoto : click()
+    ConfermaFoto -> UploadControl : confermaFotoCompressa()
+    UploadControl -> UploadControl : elaboraFotoCompressa()
+end
+
+UploadControl -> Anteprima : <<create>>
+UploadControl -> Anteprima : mostraAnteprima()
+
+Cittadino -> Anteprima : confermaPubblicazione()
+
+alt Conferma e caricamento riusciti
+    Anteprima -> UploadControl : confermaUpload()
+    UploadControl -> Foto : <<create>>
+    UploadControl -> Segnalazione : associaFoto(Foto)
+    UploadControl --> Successo : confermaCaricamento()
+    Successo --> Cittadino : mostraNotificaSuccesso()
+
+else Caricamento non riuscito
+    Anteprima -> UploadControl : confermaUpload()
+    UploadControl --> Errore : segnalaErrore()
+    Errore --> Cittadino : mostraNotificaErrore()
+end
+
+@enduml

@@ -1,0 +1,96 @@
+@startuml
+title Navigational Path <U+2013> Amministrazione
+
+top to bottom direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 15
+skinparam defaultTextAlignment center
+skinparam ArrowColor black
+skinparam nodesep 48
+skinparam ranksep 50
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+  RoundCorner 15
+}
+skinparam circle {
+  BackgroundColor black
+  BorderColor black
+}
+
+circle " " as INIZIO #black
+rectangle "Home" as HOME
+rectangle "Login" as LOGIN
+
+rectangle "Dashboard\namministrazione" as DASH
+
+' Dati dell'ente (RF_GU)
+rectangle "Dati ente\ne uffici" as ENTE
+
+' Trasporto locale (RF_AMM_4)
+rectangle "Gestione\nlinee TL" as LINEE
+rectangle "Configurazione\nnuova linea" as NUOVA
+rectangle "Scheda\ndella linea" as SCHEDA
+rectangle "Modifica linea\n(tracciato, fermate, orari)" as MOD
+
+' Monitoraggio del territorio (RF_AMM_1, RF_AMM_2, RF_AMM_3)
+rectangle "Monitoraggio\nterritorio" as MON
+rectangle "Affluenza\nstradale" as AFF
+rectangle "Qualità percorsi\ne mezzi pubblici" as QUAL
+
+' Segnalazioni (RF_COM_3)
+rectangle "Mappa delle\nsegnalazioni" as SEGN
+rectangle "Dettaglio\nsegnalazione" as DSEGN
+rectangle "Modulo\nrisposta" as RISP
+
+' Avvisi e statistiche (senza RF: vedi note)
+rectangle "Gestione\navvisi" as AVV
+rectangle "Modulo\navviso" as MAVV
+rectangle "Statistiche\nsegnalazioni" as STAT
+
+' Accesso (l'account dell'ente è creato dal sistema: nessuna registrazione)
+INIZIO -down-> HOME
+LOGIN <-right-> HOME
+LOGIN -down-> DASH
+
+' Rami dalla Dashboard
+DASH <-down-> ENTE
+DASH <-down-> LINEE
+DASH <-down-> MON
+DASH <-down-> SEGN
+DASH <-down-> AVV
+DASH <-down-> STAT
+ENTE -[norank]-> HOME
+
+' Linee TL
+LINEE <-down-> NUOVA
+LINEE <-down-> SCHEDA
+SCHEDA <-down-> MOD
+
+' Monitoraggio
+MON <-down-> AFF
+MON <-down-> QUAL
+QUAL -[norank]-> SEGN
+
+' Segnalazioni
+SEGN <-down-> DSEGN
+DSEGN <-down-> RISP
+
+' Avvisi
+AVV <-down-> MAVV
+
+' Allineamento dei rami
+ENTE -[hidden]right-> LINEE
+LINEE -[hidden]right-> MON
+MON -[hidden]right-> SEGN
+SEGN -[hidden]right-> AVV
+AVV -[hidden]right-> STAT
+NUOVA -[hidden]right-> SCHEDA
+SCHEDA -[hidden]right-> AFF
+AFF -[hidden]right-> QUAL
+QUAL -[hidden]right-> DSEGN
+DSEGN -[hidden]right-> MAVV
+@enduml
