@@ -1,0 +1,45 @@
+@startuml
+title 3.2.1 Diagramma dei sottosistemi — LifeLine
+
+top to bottom direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam componentStyle uml1
+skinparam componentBackgroundColor white
+skinparam databaseBackgroundColor white
+skinparam linetype ortho
+skinparam nodesep 42
+skinparam ranksep 48
+
+component "Gestione account" as Account
+component "Gestione profilo esigenze\ndi mobilità" as ProfiloMobilita
+component "Gestione calcolo\npercorso" as CalcoloPercorso
+component "Gestione linee di\ntrasporto locale" as LineeTL
+component "Gestione recensioni" as Recensioni
+component "Gestione segnalazioni" as Segnalazioni
+component "Gestione del monitoraggio\ndella mobilità" as Monitoraggio
+component "Accesso ai dati\npersistenti" as Persistenza
+database "Archivio dati" as Archivio
+
+' Vincoli grafici per disporre i sottosistemi su due file.
+Account -[hidden]down- CalcoloPercorso
+CalcoloPercorso -[hidden]down- Segnalazioni
+ProfiloMobilita -[hidden]down- Recensioni
+LineeTL -[hidden]down- Monitoraggio
+Recensioni -[hidden]right- Segnalazioni
+
+' Dipendenze ricavate dalle responsabilità descritte nella sezione 3.2.
+CalcoloPercorso .left.> ProfiloMobilita
+CalcoloPercorso .right.> LineeTL
+CalcoloPercorso ..> Segnalazioni
+Monitoraggio .left.> Segnalazioni
+Recensioni .up.> Account
+
+Account ..> Persistenza
+ProfiloMobilita ..> Persistenza
+CalcoloPercorso ..> Persistenza
+LineeTL ..> Persistenza
+Recensioni ..> Persistenza
+Segnalazioni ..> Persistenza
+Persistenza ..> Archivio
+@enduml
