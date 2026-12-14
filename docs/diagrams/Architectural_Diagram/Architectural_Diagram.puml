@@ -1,0 +1,190 @@
+@startuml
+' LifeLine • SDD 3.2.2 • Diagramma dei componenti
+' Le frecce indicano dipendenze di utilizzo.
+' I DAO sono codice Python che accede ad ArangoDB.
+top to bottom direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 90
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam packageFontSize 16
+skinparam dpi 100
+skinparam componentBackgroundColor white
+skinparam packageBackgroundColor white
+
+package "Interface" {
+  component "Autenticazione\n**GUI**" as AccessoGUI
+  component "Profilo account\n**GUI**" as ProfiloGUI
+  component "Abbonamento\nAzienda\n**GUI**" as AbbonamentoGUI
+  component "Gestione ente\nAmministrazione\n**GUI**" as EnteGUI
+  component "Risposta recensione\nAzienda\n**GUI**" as RispostaGUI
+  component "Inserimento recensione\nCittadino\n**GUI**" as RecensioneGUI
+  component "Upload foto\n**GUI**" as FotoGUI
+  component "Invio segnalazione\nCittadino\n**GUI**" as InvioGUI
+  component "Revisione segnalazione\nAzienda\n**GUI**" as RevisioneGUI
+  component "Gestione segnalazione\nAmministrazione\n**GUI**" as GestioneGUI
+  component "Profilo esigenze\n**GUI**" as EsigenzeGUI
+  component "Calcolo percorso\n**GUI**" as CalcoloGUI
+  component "Navigazione\n**GUI**" as NavigazioneGUI
+  component "Linee TL\n**GUI**" as LineeGUI
+  component "Monitoraggio\n**GUI**" as MonitoraggioGUI
+}
+
+package "Application" {
+  component "Autenticazione\n**Control**" as AccessoControl
+  component "Profilo account\n**Control**" as ProfiloControl
+  component "Abbonamento\nAzienda\n**Control**" as AbbonamentoControl
+  component "Gestione ente\nAmministrazione\n**Control**" as EnteControl
+  component "Risposta recensione\nAzienda\n**Control**" as RispostaControl
+  component "Inserimento recensione\nCittadino\n**Control**" as RecensioneControl
+  component "Upload foto\n**Control**" as FotoControl
+  component "Invio segnalazione\nCittadino\n**Control**" as InvioControl
+  component "Revisione segnalazione\nAzienda\n**Control**" as RevisioneControl
+  component "Gestione segnalazione\nAmministrazione\n**Control**" as GestioneControl
+  component "Profilo esigenze\n**Control**" as EsigenzeControl
+  component "Calcolo percorso\n**Control**" as CalcoloControl
+  component "Navigazione\n**Control**" as NavigazioneControl
+  component "Linee TL\n**Control**" as LineeControl
+  component "Monitoraggio territorio\n**Control**" as TerritorioControl
+  component "Statistiche segnalazioni\n**Control**" as StatisticheControl
+  component "Autenticazione\n**Service**" as AccessoService
+  component "Profilo account\n**Service**" as ProfiloService
+  component "Abbonamento\nAzienda\n**Service**" as AbbonamentoService
+  component "Gestione ente\nAmministrazione\n**Service**" as EnteService
+  component "Recensioni\n**Service**" as RecensioniService
+  component "Upload foto\n**Service**" as FotoService
+  component "Segnalazioni\n**Service**" as SegnalazioniService
+  component "Profilo esigenze\n**Service**" as EsigenzeService
+  component "Percorso\n**Service**" as PercorsoService
+  component "Linee TL\n**Service**" as LineeService
+  component "Monitoraggio\n**Service**" as MonitoraggioService
+  component "Statistiche segnalazioni\n**Service**" as StatisticheService
+}
+
+package "Storage" {
+  component "Account\n**DAO**" as AccountDAO
+  component "Abbonamento\n**DAO**" as AbbonamentoDAO
+  component "Ente\n**DAO**" as EnteDAO
+  component "Recensioni\n**DAO**" as RecensioniDAO
+  component "Foto\n**DAO**" as FotoDAO
+  component "Segnalazioni\n**DAO**" as SegnalazioniDAO
+  component "Profilo esigenze\n**DAO**" as EsigenzeDAO
+  component "Percorso\n**DAO**" as PercorsoDAO
+  component "Linee TL\n**DAO**" as LineeDAO
+  component "Fermate\n**DAO**" as FermateDAO
+  component "Corse\n**DAO**" as CorseDAO
+}
+
+' Allineamento delle quattro righe
+AccessoGUI -[hidden]right- ProfiloGUI
+ProfiloGUI -[hidden]right- AbbonamentoGUI
+AbbonamentoGUI -[hidden]right- EnteGUI
+EnteGUI -[hidden]right- RispostaGUI
+RispostaGUI -[hidden]right- RecensioneGUI
+RecensioneGUI -[hidden]right- FotoGUI
+FotoGUI -[hidden]right- InvioGUI
+InvioGUI -[hidden]right- RevisioneGUI
+RevisioneGUI -[hidden]right- GestioneGUI
+GestioneGUI -[hidden]right- EsigenzeGUI
+EsigenzeGUI -[hidden]right- CalcoloGUI
+CalcoloGUI -[hidden]right- NavigazioneGUI
+NavigazioneGUI -[hidden]right- LineeGUI
+LineeGUI -[hidden]right- MonitoraggioGUI
+AccessoControl -[hidden]right- ProfiloControl
+ProfiloControl -[hidden]right- AbbonamentoControl
+AbbonamentoControl -[hidden]right- EnteControl
+EnteControl -[hidden]right- RispostaControl
+RispostaControl -[hidden]right- RecensioneControl
+RecensioneControl -[hidden]right- FotoControl
+FotoControl -[hidden]right- InvioControl
+InvioControl -[hidden]right- RevisioneControl
+RevisioneControl -[hidden]right- GestioneControl
+GestioneControl -[hidden]right- EsigenzeControl
+EsigenzeControl -[hidden]right- CalcoloControl
+CalcoloControl -[hidden]right- NavigazioneControl
+NavigazioneControl -[hidden]right- LineeControl
+LineeControl -[hidden]right- TerritorioControl
+TerritorioControl -[hidden]right- StatisticheControl
+AccessoService -[hidden]right- ProfiloService
+ProfiloService -[hidden]right- AbbonamentoService
+AbbonamentoService -[hidden]right- EnteService
+EnteService -[hidden]right- RecensioniService
+RecensioniService -[hidden]right- FotoService
+FotoService -[hidden]right- SegnalazioniService
+SegnalazioniService -[hidden]right- EsigenzeService
+EsigenzeService -[hidden]right- PercorsoService
+PercorsoService -[hidden]right- LineeService
+LineeService -[hidden]right- MonitoraggioService
+MonitoraggioService -[hidden]right- StatisticheService
+AccountDAO -[hidden]right- AbbonamentoDAO
+AbbonamentoDAO -[hidden]right- EnteDAO
+EnteDAO -[hidden]right- RecensioniDAO
+RecensioniDAO -[hidden]right- FotoDAO
+FotoDAO -[hidden]right- SegnalazioniDAO
+SegnalazioniDAO -[hidden]right- EsigenzeDAO
+EsigenzeDAO -[hidden]right- PercorsoDAO
+PercorsoDAO -[hidden]right- LineeDAO
+LineeDAO -[hidden]right- FermateDAO
+FermateDAO -[hidden]right- CorseDAO
+
+' Dipendenze tra i componenti
+AccessoGUI .down.> AccessoControl
+ProfiloGUI .down.> ProfiloControl
+AbbonamentoGUI .down.> AbbonamentoControl
+EnteGUI .down.> EnteControl
+RispostaGUI .down.> RispostaControl
+RecensioneGUI .down.> RecensioneControl
+FotoGUI .down.> FotoControl
+InvioGUI .down.> InvioControl
+RevisioneGUI .down.> RevisioneControl
+GestioneGUI .down.> GestioneControl
+EsigenzeGUI .down.> EsigenzeControl
+CalcoloGUI .down.> CalcoloControl
+NavigazioneGUI .down.> NavigazioneControl
+LineeGUI .down.> LineeControl
+MonitoraggioGUI .down.> TerritorioControl
+MonitoraggioGUI .down.> StatisticheControl
+AccessoControl .down.> AccessoService
+ProfiloControl .down.> ProfiloService
+AbbonamentoControl .down.> AbbonamentoService
+EnteControl .down.> EnteService
+RispostaControl .down.> RecensioniService
+RecensioneControl .down.> RecensioniService
+FotoControl .down.> FotoService
+InvioControl .down.> SegnalazioniService
+RevisioneControl .down.> SegnalazioniService
+GestioneControl .down.> SegnalazioniService
+EsigenzeControl .down.> EsigenzeService
+CalcoloControl .down.> PercorsoService
+NavigazioneControl .down.> PercorsoService
+LineeControl .down.> LineeService
+TerritorioControl .down.> MonitoraggioService
+StatisticheControl .down.> StatisticheService
+AccessoService .down.> AccountDAO
+ProfiloService .down.> AccountDAO
+AbbonamentoService .down.> AbbonamentoDAO
+EnteService .down.> EnteDAO
+RecensioniService .down.> RecensioniDAO
+FotoService .down.> FotoDAO
+SegnalazioniService .down.> SegnalazioniDAO
+EsigenzeService .down.> EsigenzeDAO
+PercorsoService .down.> PercorsoDAO
+LineeService .down.> LineeDAO
+LineeService .down.> FermateDAO
+LineeService .down.> CorseDAO
+
+' Upload condiviso dai due moduli di inserimento
+RecensioneGUI .right.> FotoGUI
+InvioGUI .left.> FotoGUI
+' Presa in carico, assegnazione all'ufficio e replica sono gestite dal Control AMM.
+MonitoraggioService .left.> SegnalazioniService
+StatisticheService .left.> SegnalazioniService
+PercorsoService .left.> EsigenzeService
+PercorsoService .right.> LineeService
+PercorsoService .left.> SegnalazioniService
+RecensioniService .left.> AccessoService
+
